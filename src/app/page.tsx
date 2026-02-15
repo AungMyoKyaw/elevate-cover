@@ -1,60 +1,15 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import BannerCanvas, { GraphicStyle } from '@/components/BannerCanvas';
+import BannerCanvas from '@/components/BannerCanvas';
 import ControlPanel from '@/components/ControlPanel';
-
-const presets: Record<string, { quantityColor: string; qualityColor: string }> =
-  {
-    transformation: { quantityColor: '#EF4444', qualityColor: '#10B981' },
-    professional: { quantityColor: '#3B82F6', qualityColor: '#8B5CF6' },
-    warm: { quantityColor: '#F59E0B', qualityColor: '#EC4899' },
-    ocean: { quantityColor: '#06B6D4', qualityColor: '#3B82F6' },
-    sunset: { quantityColor: '#FF6B6B', qualityColor: '#FFD93D' },
-    forest: { quantityColor: '#2D6A4F', qualityColor: '#95D5B2' },
-    royal: { quantityColor: '#5B21B6', qualityColor: '#C084FC' },
-    midnight: { quantityColor: '#1E293B', qualityColor: '#60A5FA' },
-    coral: { quantityColor: '#FF6B9D', qualityColor: '#FEC89A' },
-    cyber: { quantityColor: '#FF00FF', qualityColor: '#00FFFF' },
-    autumn: { quantityColor: '#D97706', qualityColor: '#DC2626' },
-    mint: { quantityColor: '#10B981', qualityColor: '#06B6D4' },
-    phoenix: { quantityColor: '#DC2626', qualityColor: '#FB923C' },
-    aurora: { quantityColor: '#8B5CF6', qualityColor: '#06B6D4' },
-    emerald: { quantityColor: '#059669', qualityColor: '#34D399' },
-    twilight: { quantityColor: '#4C1D95', qualityColor: '#F472B6' },
-    magma: { quantityColor: '#991B1B', qualityColor: '#FBBF24' },
-    arctic: { quantityColor: '#0EA5E9', qualityColor: '#E0F2FE' },
-    sapphire: { quantityColor: '#1E3A8A', qualityColor: '#60A5FA' },
-    gold: { quantityColor: '#B45309', qualityColor: '#FDE047' },
-    cherry: { quantityColor: '#DB2777', qualityColor: '#FBE2E8' },
-    slate: { quantityColor: '#334155', qualityColor: '#94A3B8' },
-    neon: { quantityColor: '#FF1493', qualityColor: '#00FF7F' },
-    cosmic: { quantityColor: '#581C87', qualityColor: '#C026D3' },
-    tropical: { quantityColor: '#15803D', qualityColor: '#FDE047' },
-    crimson: { quantityColor: '#9F1239', qualityColor: '#FDA4AF' },
-    'neobrutalism-stark': { quantityColor: '#000000', qualityColor: '#FFFFFF' },
-    'neobrutalism-bold': { quantityColor: '#1F2937', qualityColor: '#FCD34D' },
-    'neobrutalism-industrial': {
-      quantityColor: '#374151',
-      qualityColor: '#EF4444'
-    },
-    'neobrutalism-earthy': {
-      quantityColor: '#78350F',
-      qualityColor: '#FBBF24'
-    },
-    'neobrutalism-monochrome': {
-      quantityColor: '#111827',
-      qualityColor: '#D1D5DB'
-    },
-    'neobrutalism-accent': {
-      quantityColor: '#1F2937',
-      qualityColor: '#EC4899'
-    },
-    'neobrutalism-concrete': {
-      quantityColor: '#2D3748',
-      qualityColor: '#F59E0B'
-    }
-  };
+import type { GraphicStyle, TextAlignment, DownloadQuality } from '@/types';
+import { PRESET_COLORS_RECORD } from '@/constants';
+import {
+  formatDownloadFilename,
+  triggerDownload,
+  revokeObjectUrl
+} from '@/utils';
 
 export default function Home() {
   const [primaryText, setPrimaryText] = useState('From Quantity to Quality');
@@ -65,9 +20,7 @@ export default function Home() {
   const [qualityColor, setQualityColor] = useState('#8B5CF6');
   const [fontSize, setFontSize] = useState(48);
   const [lineHeight, setLineHeight] = useState(70);
-  const [textAlign, setTextAlign] = useState<'left' | 'center' | 'right'>(
-    'center'
-  );
+  const [textAlign, setTextAlign] = useState<TextAlignment>('center');
   const [graphicStyle, setGraphicStyle] = useState<GraphicStyle>('dots');
   const [currentPlatform, setCurrentPlatform] = useState('linkedin');
   const [currentPreset, setCurrentPreset] = useState('professional');
@@ -76,7 +29,7 @@ export default function Home() {
   const canvasRef = useRef<HTMLDivElement>(null);
 
   const handleApplyPreset = (presetId: string) => {
-    const preset = presets[presetId];
+    const preset = PRESET_COLORS_RECORD[presetId];
     if (preset) {
       setQuantityColor(preset.quantityColor);
       setQualityColor(preset.qualityColor);
@@ -94,7 +47,7 @@ export default function Home() {
     setCanvasHeight(height);
   };
 
-  const handleDownload = async (quality: 'normal' | 'high') => {
+  const handleDownload = async (quality: DownloadQuality) => {
     if (!canvasRef.current) return;
 
     const svgElement = canvasRef.current.querySelector('svg');
@@ -108,7 +61,9 @@ export default function Home() {
       canvas.height = canvasHeight * scaleFactor;
       const ctx = canvas.getContext('2d');
 
-      if (!ctx) return;
+      if (!ctx) {
+        throw new Error('Failed to get canvas context');
+      }
 
       // Configure image rendering based on quality
       if (quality === 'high') {
@@ -126,7 +81,9 @@ export default function Home() {
       img.onload = () => {
         // Draw image at the selected resolution
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
+        revokeObjectUrl(url);
+
+        const filename = formatDownloadFilename(currentPlatform, quality);
 
         if (quality === 'high') {
           // Use high-quality export for high quality
@@ -135,30 +92,31 @@ export default function Home() {
             .then((res) => res.blob())
             .then((blob) => {
               const pngUrl = URL.createObjectURL(blob);
-              const link = document.createElement('a');
-              link.download = `elevate-cover-${currentPlatform}-hd-${Date.now()}.png`;
-              link.href = pngUrl;
-              link.click();
-              URL.revokeObjectURL(pngUrl);
+              triggerDownload(pngUrl, filename);
+              revokeObjectUrl(pngUrl);
+            })
+            .catch((err) => {
+              console.error('Error creating download:', err);
             });
         } else {
           // Use standard export for normal quality
           canvas.toBlob((blob) => {
             if (!blob) return;
             const pngUrl = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.download = `elevate-cover-${currentPlatform}-${Date.now()}.png`;
-            link.href = pngUrl;
-            link.click();
-            URL.revokeObjectURL(pngUrl);
+            triggerDownload(pngUrl, filename);
+            revokeObjectUrl(pngUrl);
           }, 'image/png');
         }
+      };
+
+      img.onerror = () => {
+        revokeObjectUrl(url);
+        console.error('Error loading SVG image');
       };
 
       img.src = url;
     } catch (error) {
       console.error('Error downloading banner:', error);
-      alert('Failed to download banner. Please try again.');
     }
   };
 
@@ -178,7 +136,7 @@ export default function Home() {
         </header>
 
         {/* Main Content */}
-        <div className="grid lg:grid-cols-[1fr_400px] gap-8 items-start">
+        <main id="main-content" className="grid lg:grid-cols-[1fr_400px] gap-8 items-start">
           {/* Canvas Preview */}
           <div className="lg:sticky lg:top-8 space-y-4">
             <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
@@ -346,7 +304,7 @@ export default function Home() {
               currentHeight={canvasHeight}
             />
           </div>
-        </div>
+        </main>
 
         {/* Footer */}
         <footer className="mt-16 pt-8 border-t border-gray-200">

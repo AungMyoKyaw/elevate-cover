@@ -1,29 +1,11 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
+import type { GraphicStyle, TextAlignment } from '@/types';
+import { isValidHexColor, sanitizeHexColor } from '@/utils';
 
-export type GraphicStyle =
-  | 'dots'
-  | 'funnel'
-  | 'network'
-  | 'waves'
-  | 'geometric'
-  | 'particles'
-  | 'rays'
-  | 'spiral'
-  | 'hexagons'
-  | 'flow'
-  | 'prism'
-  | 'constellation'
-  | 'ripple'
-  | 'mosaic'
-  | 'aurora'
-  | 'bricks'
-  | 'lines'
-  | 'blocks'
-  | 'brutalist-grid'
-  | 'striped'
-  | 'industrial';
+// Re-export for backward compatibility
+export type { GraphicStyle } from '@/types';
 
 interface BannerCanvasProps {
   primaryText: string;
@@ -32,7 +14,7 @@ interface BannerCanvasProps {
   qualityColor: string;
   fontSize: number;
   lineHeight: number;
-  textAlign: 'left' | 'center' | 'right';
+  textAlign: TextAlignment;
   graphicStyle: GraphicStyle;
   width: number;
   height: number;
@@ -70,7 +52,8 @@ export default function BannerCanvas({
   width,
   height
 }: BannerCanvasProps) {
-  const svgRef = useRef<SVGSVGElement>(null);
+  // SVG ref is available for future features like direct SVG download
+  const _svgRef = useRef<SVGSVGElement>(null);
 
   const renderGraphic = () => {
     const textLength = (primaryText + secondaryText).length;
@@ -277,6 +260,7 @@ export default function BannerCanvas({
     for (let i = 0; i < nodes.length - 1; i++) {
       const from = nodes[i];
       const to = nodes[i + 1];
+      if (!from || !to) continue;
       elements.push(
         <line
           key={`line-${i}`}
@@ -730,21 +714,24 @@ export default function BannerCanvas({
     // Draw connections between nearby stars
     for (let i = 0; i < stars.length; i++) {
       for (let j = i + 1; j < stars.length; j++) {
-        const dx = stars[j].x - stars[i].x;
-        const dy = stars[j].y - stars[i].y;
+        const starI = stars[i];
+        const starJ = stars[j];
+        if (!starI || !starJ) continue;
+        const dx = starJ.x - starI.x;
+        const dy = starJ.y - starI.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
 
         if (distance < width * 0.15) {
-          const avgProgress = (stars[i].progress + stars[j].progress) / 2;
+          const avgProgress = (starI.progress + starJ.progress) / 2;
           const color = avgProgress < 0.5 ? quantityColor : qualityColor;
 
           elements.push(
             <line
               key={`constellation-line-${i}-${j}`}
-              x1={stars[i].x}
-              y1={stars[i].y}
-              x2={stars[j].x}
-              y2={stars[j].y}
+              x1={starI.x}
+              y1={starI.y}
+              x2={starJ.x}
+              y2={starJ.y}
               stroke={color}
               strokeWidth={1 * (width / 1584)}
               opacity={0.3}
@@ -756,6 +743,7 @@ export default function BannerCanvas({
 
     // Draw stars
     stars.forEach((star, idx) => {
+      if (!star) return;
       const color = star.progress < 0.5 ? quantityColor : qualityColor;
 
       elements.push(
@@ -1206,32 +1194,29 @@ export default function BannerCanvas({
 
   const verticalPositions = getVerticalPositions();
 
-  useEffect(() => {
-    // This effect can be used for any animations or dynamic updates
-  }, [
-    primaryText,
-    secondaryText,
-    quantityColor,
-    qualityColor,
-    fontSize,
-    lineHeight,
-    textAlign,
-    graphicStyle
-  ]);
+  // Validate and sanitize colors
+  const validatedQuantityColor = isValidHexColor(quantityColor)
+    ? quantityColor
+    : sanitizeHexColor(quantityColor);
+  const validatedQualityColor = isValidHexColor(qualityColor)
+    ? qualityColor
+    : sanitizeHexColor(qualityColor);
 
   return (
     <svg
-      ref={svgRef}
+      ref={_svgRef}
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       xmlns="http://www.w3.org/2000/svg"
       className="w-full h-auto border border-gray-300 rounded-lg shadow-lg"
+      role="img"
+      aria-label={`${primaryText} - ${secondaryText}`}
     >
       <defs>
         <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor={quantityColor} />
-          <stop offset="100%" stopColor={qualityColor} />
+          <stop offset="0%" stopColor={validatedQuantityColor} />
+          <stop offset="100%" stopColor={validatedQualityColor} />
         </linearGradient>
       </defs>
 
