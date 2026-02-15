@@ -1,17 +1,18 @@
 # ElevateCover
 
+[![Status](https://img.shields.io/badge/Status-MVP%20V1.0-brightgreen?style=flat-square)](https://elevate-cover.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5.4-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.0-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
+
 **Create high-impact, brand-aligned LinkedIn cover images instantly.**
 
 ElevateCover is an intuitive, web-based SVG generator that offers highly customizable, professional banner templates. Customize colors, text, and graphics to communicate your unique value proposition through elegant, dynamic visual assets.
 
-![ElevateCover Banner](https://img.shields.io/badge/Status-MVP%20V1.0-brightgreen?style=flat-square)
-![Next.js](https://img.shields.io/badge/Next.js-15.5.4-black?style=flat-square)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.0-38bdf8?style=flat-square)
-
 ![ElevateCover Screenshot](assets/elevate-cover.png)
 
-## ✨ Features
+## Features
 
 ### Core Features (MVP V1.0)
 
@@ -26,12 +27,12 @@ ElevateCover is an intuitive, web-based SVG generator that offers highly customi
 - **Real-time Preview** - Instant visual feedback as you customize
 - **Responsive Design** - Works seamlessly on desktop and tablet devices
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 20.x or higher
-- npm or yarn package manager
+- npm, yarn, or bun package manager
 
 ### Installation
 
@@ -46,26 +47,35 @@ cd elevate-cover
 
 ```bash
 npm install
+# or
+yarn install
+# or
+bun install
 ```
 
 3. Run the development server:
 
 ```bash
 npm run dev
+# or
+yarn dev
+# or
+bun dev
 ```
 
 4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-## 🛠️ Development
-
-### Available Scripts
+## Available Scripts
 
 - `npm run dev` - Start development server with Turbopack
 - `npm run build` - Create optimized production build
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint to check code quality
+- `npm run lint:fix` - Run ESLint and auto-fix issues
+- `npm run typecheck` - Run TypeScript type checking
 - `npm run format` - Format code with Prettier
 - `npm run format:check` - Check code formatting
+- `npm run check` - Run all checks (typecheck, lint, format)
 
 ### Project Structure
 
@@ -84,7 +94,7 @@ elevate-cover/
 └── public/                # Static assets
 ```
 
-## 🎨 How to Use
+## How to Use
 
 1. **Enter Your Text** - Add your primary and secondary slogans (up to 50 characters each)
 2. **Choose Colors** - Select from presets or use custom hex colors
@@ -93,7 +103,7 @@ elevate-cover/
 5. **Set Alignment** - Choose left, center, or right text alignment
 6. **Download** - Click the download button to get your PNG file
 
-## 🎯 User Personas
+## User Personas
 
 ### Sarah, The Career Transformer
 
@@ -107,7 +117,7 @@ Lead Software Engineer specializing in scalable architecture who wants to stand 
 
 Managing Partner who needs consistent visual brand identity across all employee LinkedIn profiles.
 
-## 🏗️ Technical Stack
+## Technical Stack
 
 - **Framework**: Next.js 15.5.4 with App Router
 - **Language**: TypeScript 5
@@ -116,14 +126,14 @@ Managing Partner who needs consistent visual brand identity across all employee 
 - **Export**: HTML Canvas API for PNG conversion
 - **Hosting**: Static site (Vercel/Netlify compatible)
 
-## 🔒 Privacy & Security
+## Privacy & Security
 
 - **Client-side Processing** - All rendering happens in your browser
 - **No Data Storage** - We don't store or transmit your designs
 - **No Authentication** - No login required, use instantly
 - **Offline Capable** - Works without internet once loaded
 
-## 📊 Success Metrics
+## Success Metrics
 
 The MVP aims to validate product-market fit with these KPIs:
 
@@ -132,7 +142,7 @@ The MVP aims to validate product-market fit with these KPIs:
 - Quality: <2% error rate in PNG generation
 - Performance: <3s page load time
 
-## 🗺️ Roadmap
+## Roadmap
 
 ### V1.1+ (Post-MVP)
 
@@ -146,17 +156,29 @@ The MVP aims to validate product-market fit with these KPIs:
 - [ ] Custom font uploads
 - [ ] Team collaboration features
 
-## 📝 License
+## License
 
 See [LICENSE](./LICENSE) file for details.
 
-## 🤝 Contributing
+## Contributing
 
-This is an MVP product. Contributions will be welcome in future versions.
+Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
 
-## 📧 Support
+Please make sure to update tests as appropriate and follow the existing code style.
 
-For issues and feature requests, please use the GitHub issues page.
+### Development Setup
+
+1. Fork and clone the repository
+2. Install dependencies: `bun install`
+3. Start development server: `bun run dev`
+4. Make your changes
+5. Run linting: `bun run lint`
+6. Run type checking: `bun run typecheck`
+7. Submit a pull request
+
+## Support
+
+For issues and feature requests, please use the [GitHub issues page](https://github.com/AungMyoKyaw/elevate-cover/issues).
 
 ---
 
